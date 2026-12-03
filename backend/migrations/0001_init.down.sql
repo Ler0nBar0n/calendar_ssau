@@ -1,0 +1,8 @@
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS document_templates;
+DROP TABLE IF EXISTS personal_plans;
+DROP TABLE IF EXISTS registrations;
+DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS users;
+DROP EXTENSION IF EXISTS pg_trgm;
