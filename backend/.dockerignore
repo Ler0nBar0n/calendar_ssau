@@ -1,0 +1,4 @@
+storage
+docgen_out
+.git
+*.test
