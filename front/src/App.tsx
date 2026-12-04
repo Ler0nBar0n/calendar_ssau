@@ -1,10 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { INITIAL_EVENTS } from './mockData';
 import type { CampusEvent, PersonalTask, EventCategory, ActiveTab } from './types';
+import { api, setToken, type BackendUser, type BackendDocument } from './api';
 
-// Компоненты и страницы
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { EventModal } from './features/calendar/components/EventModal';
@@ -14,37 +13,116 @@ import { DocumentsPage } from './pages/DocumentsPage';
 import { PersonalPage } from './pages/PersonalPage';
 import { AdminPage } from './pages/AdminPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { INPUT_CLASS } from './constants';
 
 export function App() {
-  const [role, setRole] = useState<'student' | 'admin'>('student');
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [currentMonth, setCurrentMonth] = useState<Date>(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+  const [user, setUser] = useState<BackendUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginEmail, setLoginEmail] = useState('student1@calendar.local');
+  const [loginPassword, setLoginPassword] = useState('Passw0rd123');
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date(2026, 10, 12));
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => new Date(2026, 10, 1));
   const [activeTab, setActiveTab] = useState<ActiveTab>('calendar');
-  const [events, setEvents] = useState<CampusEvent[]>(INITIAL_EVENTS);
+  const [events, setEvents] = useState<CampusEvent[]>([]);
+  const [documents, setDocuments] = useState<BackendDocument[]>([]);
   const [selectedEventModal, setSelectedEventModal] = useState<CampusEvent | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [personalTasks, setPersonalTasks] = useState<PersonalTask[]>([
-    { id: 'p-1', date: '2026-11-26', time: '15:30', title: 'Сдача лабораторной работы №4' },
-    { id: 'p-2', date: '2026-11-27', time: '17:00', title: 'Подготовка презентации к защите' },
-  ]);
+  const [personalTasks, setPersonalTasks] = useState<PersonalTask[]>([]);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskTime, setNewTaskTime] = useState('16:00');
 
   const [adminTitle, setAdminTitle] = useState('');
-  const [adminDate, setAdminDate] = useState('2026-11-26');
+  const [adminDate, setAdminDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [adminStart, setAdminStart] = useState('14:00');
   const [adminEnd, setAdminEnd] = useState('15:30');
   const [adminLocation, setAdminLocation] = useState('');
   const [adminDesc, setAdminDesc] = useState('');
   const [adminCategory, setAdminCategory] = useState<EventCategory>('science');
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  }, []);
+
+  const loadData = useCallback(async (currentUser: BackendUser, monthDate: Date) => {
+    try {
+      const evs = await api.getEvents(currentUser.role);
+      setEvents(evs);
+
+      if (currentUser.role === 'student') {
+        const [plans, docs] = await Promise.all([
+          api.getMonthPlans(monthDate.getFullYear(), monthDate.getMonth() + 1),
+          api.getMyDocuments(),
+        ]);
+        setPersonalTasks(plans);
+        setDocuments(docs);
+      } else {
+        const docs = await api.getAllDocuments();
+        setDocuments(docs);
+      }
+    } catch (e: any) {
+      showToast(e.message || 'Ошибка загрузки данных');
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    api.getMe()
+      .then((u) => {
+        setUser(u);
+        return loadData(u, currentMonth);
+      })
+      .catch(() => {
+        setToken(null);
+      })
+      .finally(() => setAuthLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (user && user.role === 'student') {
+      api.getMonthPlans(currentMonth.getFullYear(), currentMonth.getMonth() + 1)
+        .then(setPersonalTasks)
+        .catch(() => {});
+    }
+  }, [user, currentMonth]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    try {
+      const res = await api.login(loginEmail, loginPassword);
+      setUser(res.user);
+      setActiveTab('calendar');
+      await loadData(res.user, currentMonth);
+      showToast(`Добро пожаловать, ${res.user.full_name}!`);
+    } catch (err: any) {
+      setAuthError(err.message || 'Ошибка входа');
+    }
+  };
+
+  const quickLogin = async (email: string) => {
+    setLoginEmail(email);
+    setLoginPassword('Passw0rd123');
+    setAuthError(null);
+    try {
+      const res = await api.login(email, 'Passw0rd123');
+      setUser(res.user);
+      setActiveTab('calendar');
+      await loadData(res.user, currentMonth);
+      showToast(`Вход выполнен: ${res.user.full_name}`);
+    } catch (err: any) {
+      setAuthError(err.message || 'Ошибка входа');
+    }
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setUser(null);
+    setEvents([]);
+    setPersonalTasks([]);
+    setDocuments([]);
   };
 
   const monthDays = useMemo(() => {
@@ -69,46 +147,93 @@ export function App() {
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [events, selectedDateStr]);
 
-  const toggleRegistration = (eventId: string) => {
-    setEvents((prev) =>
-      prev.map((ev) => {
-        if (ev.id !== eventId) return ev;
-        const nextReg = !ev.isRegistered;
-        showToast(nextReg ? `Вы записаны на «${ev.title}».` : `Запись на «${ev.title}» отменена.`);
-        return { ...ev, isRegistered: nextReg, seatsTaken: nextReg ? ev.seatsTaken + 1 : ev.seatsTaken - 1 };
-      })
-    );
-    setSelectedEventModal((prev) => prev && prev.id === eventId ? { ...prev, isRegistered: !prev.isRegistered } : prev);
+  const toggleRegistration = async (eventId: string) => {
+    if (!user || user.role !== 'student') {
+      showToast('Записываться на мероприятия могут только студенты');
+      return;
+    }
+    const target = events.find((e) => e.id === eventId);
+    if (!target) return;
+
+    try {
+      if (target.isRegistered) {
+        await api.unregisterFromEvent(eventId);
+        showToast(`Запись на «${target.title}» отменена.`);
+      } else {
+        await api.registerForEvent(eventId);
+        showToast(`Вы записаны на «${target.title}».`);
+      }
+      await loadData(user, currentMonth);
+      setSelectedEventModal((prev) =>
+        prev && prev.id === eventId ? { ...prev, isRegistered: !target.isRegistered } : prev
+      );
+    } catch (err: any) {
+      showToast(err.message || 'Не удалось изменить запись');
+    }
   };
 
-  const handleDownloadPdf = (ev: CampusEvent) => showToast(`Сформирован PDF: Освобождение_${ev.date}.pdf`);
+  const handleDownloadPdf = async (ev: CampusEvent) => {
+    const doc = documents.find((d) => String(d.event_id) === ev.id);
+    if (!doc) {
+      showToast('Справка по этому мероприятию ещё не сформирована администратором');
+      return;
+    }
+    try {
+      await api.downloadDocument(doc.id, 'pdf', `${doc.kind}_${ev.date}.pdf`);
+      showToast(`Скачан файл ${doc.kind}_${ev.date}.pdf`);
+    } catch (err: any) {
+      showToast(err.message);
+    }
+  };
 
-  const handleAdminCreate = (e: React.FormEvent) => {
+  const handleAdminCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminTitle.trim() || !adminLocation.trim()) return;
-    const newEvt: CampusEvent = {
-      id: `evt-${Date.now()}`, date: adminDate, startTime: adminStart, endTime: adminEnd || undefined,
-      title: adminTitle, description: adminDesc || 'Мероприятие студенческого актива', location: adminLocation,
-      category: adminCategory, organizer: 'Администрация кампуса', seatsTotal: 60, seatsTaken: 1, isRegistered: false, hasExcuseDoc: true,
-    };
-    setEvents((prev) => [...prev, newEvt]);
-    setAdminTitle(''); setAdminLocation(''); setAdminDesc('');
-    setSelectedDate(parseISO(adminDate)); setActiveTab('calendar');
-    showToast('Мероприятие опубликовано!');
+    if (!adminTitle.trim() || !adminLocation.trim() || !user) return;
+    try {
+      await api.createEvent({
+        title: adminTitle,
+        date: adminDate,
+        startTime: adminStart,
+        endTime: adminEnd,
+        location: adminLocation,
+        description: adminDesc || 'Мероприятие студенческого актива',
+        category: adminCategory,
+      });
+      setAdminTitle('');
+      setAdminLocation('');
+      setAdminDesc('');
+      const parsed = parseISO(adminDate);
+      setSelectedDate(parsed);
+      setCurrentMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+      await loadData(user, parsed);
+      setActiveTab('calendar');
+      showToast('Мероприятие опубликовано в БД!');
+    } catch (err: any) {
+      showToast(err.message || 'Ошибка создания мероприятия');
+    }
   };
 
-  const handleAddPersonalTask = (e: React.FormEvent) => {
+  const handleAddPersonalTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-    setPersonalTasks((prev) => [...prev, { id: `p-${Date.now()}`, date: selectedDateStr, time: newTaskTime, title: newTaskTitle }]);
-    setNewTaskTitle('');
-    showToast('Личная задача добавлена');
+    if (!newTaskTitle.trim() || !user) return;
+    try {
+      const created = await api.createPlan(selectedDateStr, newTaskTime, newTaskTitle);
+      setPersonalTasks((prev) => [...prev, created]);
+      setNewTaskTitle('');
+      showToast('Личная задача сохранена');
+    } catch (err: any) {
+      showToast(err.message || 'Ошибка добавления задачи');
+    }
   };
 
-  const handleRemovePersonalTask = (id: string) => {
-    const task = personalTasks.find((t) => t.id === id);
-    setPersonalTasks((prev) => prev.filter((t) => t.id !== id));
-    showToast(task ? `Задача «${task.title}» удалена` : 'Задача удалена');
+  const handleRemovePersonalTask = async (id: string) => {
+    try {
+      await api.deletePlan(id);
+      setPersonalTasks((prev) => prev.filter((t) => t.id !== id));
+      showToast('Задача удалена');
+    } catch (err: any) {
+      showToast(err.message || 'Ошибка удаления');
+    }
   };
 
   const formattedMonthTitle = useMemo(() => {
@@ -122,10 +247,57 @@ export function App() {
     return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${dayAndMonth}`;
   }, [selectedDate]);
 
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center text-lg font-bold">Загрузка...</div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-[25px] border border-[#999999] bg-white p-8" style={{ boxShadow: '0px 0px 10px #999999' }}>
+          <h1 className="text-2xl font-bold text-black mb-2">Календарь мероприятий</h1>
+          <p className="text-sm text-gray-600 mb-6">Вход в корпоративную платформу</p>
+
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
+            <div>
+              <label className="block text-sm font-bold mb-1">Email</label>
+              <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className={INPUT_CLASS} />
+            </div>
+            <div>
+              <label className="block text-sm font-bold mb-1">Пароль</label>
+              <input type="password" required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className={INPUT_CLASS} />
+            </div>
+            {authError && <div className="text-sm text-red-600 font-semibold">{authError}</div>}
+            <button type="submit" className="w-full py-3 rounded-[16px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer">
+              Войти
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-gray-200">
+            <p className="text-xs font-bold text-gray-500 uppercase mb-3">Быстрый вход (тестовые роли):</p>
+            <div className="flex flex-col gap-2">
+              <button onClick={() => quickLogin('student1@calendar.local')} className="px-4 py-2 rounded-xl bg-blue-50 text-[#0A75EA] text-sm font-bold hover:bg-blue-100 text-left cursor-pointer">
+                Студент (student1@calendar.local)
+              </button>
+              <button onClick={() => quickLogin('organizer@calendar.local')} className="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 text-sm font-bold hover:bg-amber-100 text-left cursor-pointer">
+                Организатор (organizer@calendar.local)
+              </button>
+              <button onClick={() => quickLogin('admin@calendar.local')} className="px-4 py-2 rounded-xl bg-purple-50 text-purple-800 text-sm font-bold hover:bg-purple-100 text-left cursor-pointer">
+                Администратор (admin@calendar.local)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const uiRole: 'student' | 'admin' = user.role === 'admin' || user.role === 'organizer' ? 'admin' : 'student';
+
   return (
     <div className="min-h-screen bg-[#FFFFFF] pl-[120px] lg:pl-[124px] pr-4 lg:pr-5 py-4 lg:py-5 overflow-x-auto">
       <div className="w-full max-w-[1400px] mx-auto">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} role={role} />
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} role={uiRole} />
 
         <main className="flex-1 flex flex-col gap-5 min-w-0">
           {activeTab === 'calendar' && (
@@ -139,7 +311,14 @@ export function App() {
 
           {activeTab === 'afisha' && <AfishaPage events={events} toggleRegistration={toggleRegistration} />}
 
-          {activeTab === 'documents' && <DocumentsPage events={events} handleDownloadPdf={handleDownloadPdf} />}
+          {activeTab === 'documents' && (
+            <DocumentsPage
+              events={events}
+              documents={documents}
+              handleDownloadPdf={handleDownloadPdf}
+              onDownloadDirect={(doc, fmt) => api.downloadDocument(doc.id, fmt, `${doc.kind}_${doc.id}.${fmt}`)}
+            />
+          )}
 
           {activeTab === 'personal' && (
             <PersonalPage
@@ -152,15 +331,21 @@ export function App() {
             />
           )}
 
-          {activeTab === 'admin' && role === 'admin' && (
-            <AdminPage adminTitle={adminTitle} setAdminTitle={setAdminTitle} adminDate={adminDate} setAdminDate={setAdminDate}
+          {activeTab === 'admin' && uiRole === 'admin' && (
+            <AdminPage
+              events={events}
+              adminTitle={adminTitle} setAdminTitle={setAdminTitle} adminDate={adminDate} setAdminDate={setAdminDate}
               adminStart={adminStart} setAdminStart={setAdminStart} adminEnd={adminEnd} setAdminEnd={setAdminEnd}
               adminLocation={adminLocation} setAdminLocation={setAdminLocation} adminDesc={adminDesc} setAdminDesc={setAdminDesc}
               adminCategory={adminCategory} setAdminCategory={setAdminCategory} handleAdminCreate={handleAdminCreate}
+              onDocumentGenerated={() => loadData(user, currentMonth)}
+              showToast={showToast}
             />
           )}
 
-          {activeTab === 'profile' && <ProfilePage role={role} setRole={setRole} setActiveTab={setActiveTab} />}
+          {activeTab === 'profile' && (
+            <ProfilePage user={user} onLogout={handleLogout} />
+          )}
         </main>
       </div>
 
