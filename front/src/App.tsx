@@ -18,9 +18,13 @@ import { INPUT_CLASS } from './constants';
 export function App() {
   const [user, setUser] = useState<BackendUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [loginEmail, setLoginEmail] = useState('student1@calendar.local');
   const [loginPassword, setLoginPassword] = useState('Passw0rd123');
+  const [regFullName, setRegFullName] = useState('');
+  const [regGroupName, setRegGroupName] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
+
 
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date(2026, 10, 12));
   const [currentMonth, setCurrentMonth] = useState<Date>(() => new Date(2026, 10, 1));
@@ -101,6 +105,21 @@ export function App() {
       setAuthError(err.message || 'Ошибка входа');
     }
   };
+
+  const handleRegister = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setAuthError(null);
+  try {
+    await api.register(loginEmail, loginPassword, regFullName, regGroupName);
+    const res = await api.login(loginEmail, loginPassword);
+    setUser(res.user);
+    setActiveTab('calendar');
+    await loadData(res.user, currentMonth);
+    showToast(`Аккаунт создан! Добро пожаловать, ${res.user.full_name}!`);
+  } catch (err: any) {
+    setAuthError(err.message || 'Ошибка регистрации');
+  }
+};
 
   const quickLogin = async (email: string) => {
     setLoginEmail(email);
@@ -252,26 +271,57 @@ export function App() {
   }
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-[25px] border border-[#999999] bg-white p-8" style={{ boxShadow: '0px 0px 10px #999999' }}>
-          <h1 className="text-2xl font-bold text-black mb-2">Календарь мероприятий</h1>
-          <p className="text-sm text-gray-600 mb-6">Вход в корпоративную платформу</p>
+  return (
+    <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-[25px] border border-[#999999] bg-white p-6 sm:p-8" style={{ boxShadow: '0px 0px 10px #999999' }}>
+        <h1 className="text-2xl font-bold text-black mb-1">Календарь мероприятий</h1>
+        <p className="text-sm text-gray-600 mb-5">
+          {isRegisterMode ? 'Регистрация нового студента' : 'Вход в корпоративную платформу'}
+        </p>
 
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            <div>
-              <label className="block text-sm font-bold mb-1">Email</label>
-              <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className={INPUT_CLASS} />
-            </div>
-            <div>
-              <label className="block text-sm font-bold mb-1">Пароль</label>
-              <input type="password" required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className={INPUT_CLASS} />
-            </div>
-            {authError && <div className="text-sm text-red-600 font-semibold">{authError}</div>}
-            <button type="submit" className="w-full py-3 rounded-[16px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer">
-              Войти
-            </button>
-          </form>
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-gray-100 mb-5">
+          <button
+            type="button"
+            onClick={() => { setIsRegisterMode(false); setAuthError(null); }}
+            className={`py-2 rounded-xl text-sm font-bold transition cursor-pointer ${!isRegisterMode ? 'bg-white text-[#0A75EA] shadow-sm' : 'text-gray-600 hover:text-black'}`}
+          >
+            Вход
+          </button>
+          <button
+            type="button"
+            onClick={() => { setIsRegisterMode(true); setLoginEmail(''); setLoginPassword(''); setAuthError(null); }}
+            className={`py-2 rounded-xl text-sm font-bold transition cursor-pointer ${isRegisterMode ? 'bg-white text-[#0A75EA] shadow-sm' : 'text-gray-600 hover:text-black'}`}
+          >
+            Регистрация
+          </button>
+        </div>
+
+        <form onSubmit={isRegisterMode ? handleRegister : handleLogin} className="flex flex-col gap-4">
+          {isRegisterMode && (
+            <>
+              <div>
+                <label className="block text-sm font-bold mb-1">ФИО *</label>
+                <input type="text" required placeholder="Иванов Иван Иванович" value={regFullName} onChange={(e) => setRegFullName(e.target.value)} className={INPUT_CLASS} />
+              </div>
+              <div>
+                <label className="block text-sm font-bold mb-1">Учебная группа</label>
+                <input type="text" placeholder="Например: 6101-010302D" value={regGroupName} onChange={(e) => setRegGroupName(e.target.value)} className={INPUT_CLASS} />
+              </div>
+            </>
+          )}
+          <div>
+            <label className="block text-sm font-bold mb-1">Email *</label>
+            <input type="email" required placeholder="student@ssau.ru" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className={INPUT_CLASS} />
+          </div>
+          <div>
+            <label className="block text-sm font-bold mb-1">Пароль * {isRegisterMode && <span className="text-xs font-normal text-gray-500">(от 8 символов)</span>}</label>
+            <input type="password" required minLength={isRegisterMode ? 8 : undefined} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className={INPUT_CLASS} />
+          </div>
+          {authError && <div className="text-sm text-red-600 font-semibold">{authError}</div>}
+          <button type="submit" className="w-full py-3 rounded-[16px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer">
+            {isRegisterMode ? 'Зарегистрироваться' : 'Войти'}
+          </button>
+        </form>
 
           <div className="mt-6 pt-5 border-t border-gray-200">
             <p className="text-xs font-bold text-gray-500 uppercase mb-3">Быстрый вход (тестовые роли):</p>
