@@ -13,4 +13,4 @@ export const CATEGORY_LABELS: Record<EventCategory, { label: string; color: stri
   culture: { label: 'Творчество и актив', color: '#EA8000' },
 };
 
-export const INPUT_CLASS = "w-full px-4 py-3 rounded-xl border border-[#999999] bg-white text-black focus:outline-none focus:ring-2 focus:ring-[#0A75EA] focus:border-transparent transition-all";
+export const INPUT_CLASS = "w-full px-3 sm:px-4 py-3 rounded-xl border border-[#999999] bg-white text-black text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#0A75EA] focus:border-transparent transition-all";

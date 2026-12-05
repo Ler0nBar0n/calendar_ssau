@@ -31,7 +31,7 @@ export function DocumentsPage({ events, documents, onDownloadDirect }: Documents
           {documents.map((doc) => {
             const ev = events.find((e) => String(e.id) === String(doc.event_id));
             return (
-              <div key={doc.id} className="rounded-[20px] border border-[#0A75EA] p-5 flex flex-wrap items-center justify-between gap-4 bg-blue-50/20">
+              <div key={doc.id} className="rounded-[20px] border border-[#0A75EA] p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-blue-50/20">
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-[#0A75EA]">
                     {KIND_LABELS[doc.kind]} • {format(parseISO(doc.created_at), 'dd.MM.yyyy', { locale: ru })}
@@ -41,21 +41,21 @@ export function DocumentsPage({ events, documents, onDownloadDirect }: Documents
                   </div>
                   <div className="text-sm text-gray-600">Шаблон: {doc.kind}.docx → .pdf</div>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2 w-full sm:w-auto shrink-0">
                   <button
                     onClick={() => onDownloadDirect(doc, 'pdf')}
-                    className="px-5 py-3 rounded-[16px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer"
+                    className="flex-1 sm:flex-initial px-5 py-2.5 sm:py-3 rounded-[16px] bg-[#0A75EA] text-white font-bold text-center hover:bg-[#0A75EA]/90 transition cursor-pointer"
                   >
                     Скачать .pdf
                   </button>
                   <button
                     onClick={() => onDownloadDirect(doc, 'docx')}
-                    className="px-4 py-3 rounded-[16px] border border-[#0A75EA] text-[#0A75EA] font-bold hover:bg-blue-50 transition cursor-pointer"
+                    className="px-4 py-2.5 sm:py-3 rounded-[16px] border border-[#0A75EA] text-[#0A75EA] font-bold hover:bg-blue-50 transition cursor-pointer"
                   >
                     .docx
                   </button>
+                  </div>
                 </div>
-              </div>
             );
           })}
         </div>

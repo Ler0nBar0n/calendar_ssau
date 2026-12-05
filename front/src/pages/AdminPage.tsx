@@ -85,7 +85,7 @@ export function AdminPage(props: AdminPageProps) {
           </div>
           <div>
             <label className="block text-sm font-bold mb-1">Направление</label>
-            <select value={props.adminCategory} onChange={(e) => props.setAdminCategory(e.target.value as EventCategory)} className={INPUT_CLASS}>
+            <select value={props.adminCategory} onChange={(e) => props.setAdminCategory(e.target.value as EventCategory)} className={`${INPUT_CLASS} text-sm sm:text-base pr-8 truncate`}>
               <option value="science">Наука и IT</option>
               <option value="volunteer">Волонтерство</option>
               <option value="culture">Творчество и актив</option>
@@ -107,16 +107,17 @@ export function AdminPage(props: AdminPageProps) {
         <form onSubmit={handleGenerateDoc} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
           <div>
             <label className="block text-sm font-bold mb-1">Тип документа</label>
-            <select value={docKind} onChange={(e) => setDocKind(e.target.value as any)} className={INPUT_CLASS}>
-              <option value="exemption">Освобождение от учебы (exemption.docx)</option>
-              <option value="thanks">Благодарственное письмо (thanks.docx)</option>
-              <option value="memo">Служебная записка (memo.docx)</option>
+            <select value={docKind} onChange={(e) => setDocKind(e.target.value as any)} className={`${INPUT_CLASS} text-sm sm:text-base pr-8 truncate`}>
+              <option value="exemption">Освобождение от учебы</option>
+              <option value="thanks">Благодарственное письмо</option>
+              <option value="memo">Служебная записка</option>
             </select>
+
           </div>
 
           <div>
             <label className="block text-sm font-bold mb-1">Мероприятие</label>
-            <select value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className={INPUT_CLASS}>
+            <select value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className={`${INPUT_CLASS} text-sm sm:text-base pr-8 truncate`}>
               {props.events.map((ev) => (
                 <option key={ev.id} value={ev.id}>{ev.date} — {ev.title}</option>
               ))}
@@ -126,7 +127,7 @@ export function AdminPage(props: AdminPageProps) {
           {docKind !== 'memo' ? (
             <div className="md:col-span-2">
               <label className="block text-sm font-bold mb-1">Студент (для справки должен быть записан на мероприятие)</label>
-              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className={INPUT_CLASS}>
+              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className={`${INPUT_CLASS} text-sm sm:text-base pr-8 truncate`}>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>{u.full_name} ({u.group_name || u.email})</option>
                 ))}
