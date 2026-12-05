@@ -28,15 +28,6 @@ export function MonthGrid({ currentMonth, setCurrentMonth, monthDays, selectedDa
         </button>
       </div>
 
-
-      <div className="px-5 pt-6 pb-3 grid grid-cols-7 text-center">
-        {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((dayName, idx) => (
-          <div key={dayName} className="text-[28px] sm:text-[32px] font-normal leading-none" style={{ color: idx >= 5 ? '#E4002B' : '#0A75EA' }}>
-            {dayName}
-          </div>
-        ))}
-      </div>
-
           <div className="px-2 md:px-5 pt-4 md:pt-6 pb-2 md:pb-3 grid grid-cols-7 text-center">
             {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((dayName, idx) => (
               <div key={dayName} className="text-base sm:text-xl md:text-[32px] font-medium md:font-normal leading-none" style={{ color: idx >= 5 ? '#E4002B' : '#0A75EA' }}>

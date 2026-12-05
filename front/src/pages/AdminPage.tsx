@@ -73,11 +73,27 @@ export function AdminPage(props: AdminPageProps) {
           </div>
           <div>
             <label className="block text-sm font-bold mb-1">Дата проведения</label>
-            <input type="date" value={props.adminDate} onChange={(e) => props.setAdminDate(e.target.value)} className={INPUT_CLASS} />
+            <div className="relative">
+              <input type="date" value={props.adminDate} onChange={(e) => props.setAdminDate(e.target.value)} className={`${INPUT_CLASS} pr-10`} />
+              <img src="/Group%2022.svg" alt="Календарь" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-[22px] h-[22px] object-contain" />
+            </div>
           </div>
+
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-sm font-bold mb-1">Начало</label><input type="time" value={props.adminStart} onChange={(e) => props.setAdminStart(e.target.value)} className={INPUT_CLASS} /></div>
-            <div><label className="block text-sm font-bold mb-1">Окончание</label><input type="time" value={props.adminEnd} onChange={(e) => props.setAdminEnd(e.target.value)} className={INPUT_CLASS} /></div>
+            <div>
+              <label className="block text-sm font-bold mb-1">Начало</label>
+              <div className="relative">
+                <input type="time" value={props.adminStart} onChange={(e) => props.setAdminStart(e.target.value)} className={`${INPUT_CLASS} pr-10`} />
+                <img src="/Group%2033.svg" alt="Часы" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] object-contain" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-bold mb-1">Окончание</label>
+              <div className="relative">
+                <input type="time" value={props.adminEnd} onChange={(e) => props.setAdminEnd(e.target.value)} className={`${INPUT_CLASS} pr-10`} />
+                <img src="/Group%2033.svg" alt="Часы" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] object-contain" />
+              </div>
+            </div>
           </div>
           <div>
             <label className="block text-sm font-bold mb-1">Место проведения *</label>

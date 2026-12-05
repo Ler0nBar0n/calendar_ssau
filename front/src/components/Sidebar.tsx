@@ -26,9 +26,14 @@ export function Sidebar({ activeTab, setActiveTab, role }: SidebarProps) {
         <button
           onClick={() => setActiveTab('calendar')}
           title="Календарь студенческих мероприятий"
-          className="w-10 h-10 md:w-[70px] md:h-[70px] shrink-0 p-2.5 rounded-[18px] flex items-center justify-center transition cursor-pointer"
+          className="w-10 h-10 md:w-[70px] md:h-[70px] rounded-[14px] md:rounded-[18px] flex items-center justify-center shrink-0 transition cursor-pointer"
         >
-          <img src="/logo.svg" alt="Логотип" className="w-8 h-8 md:w-[56px] md:h-[52px] object-contain" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+          <img
+            src="/logo.svg"
+            alt="Логотип"
+            className="w-10 h-10 md:w-[70px] md:h-[70px] object-contain"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+          />
         </button>
 
         {sidebarItems.map((item) => {
