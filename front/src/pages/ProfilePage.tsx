@@ -13,8 +13,8 @@ const ROLE_NAMES: Record<BackendUser['role'], string> = {
 
 export function ProfilePage({ user, onLogout }: ProfilePageProps) {
   return (
-    <section className="rounded-[25px] border border-[#999999] bg-white p-8 flex-1" style={{ boxShadow: '0px 0px 10px #999999' }}>
-      <h1 className="text-3xl font-bold text-black mb-4">Профиль пользователя</h1>
+    <section className="rounded-[25px] border border-[#999999] bg-white p-4 sm:p-8 flex-1 min-w-0" style={{ boxShadow: '0px 0px 10px #999999' }}>
+      <h1 className="text-2xl sm:text-3xl font-bold text-black mb-4 break-words">Профиль пользователя</h1>
       <div className="p-6 rounded-[20px] bg-blue-50/40 border border-[#0A75EA] max-w-xl mb-6">
         <p className="text-xl font-bold break-words">{user.full_name}</p>
         <p className="text-gray-600 mt-1">Email: {user.email}</p>

@@ -25,34 +25,35 @@ export function WeekSchedule({ currentWeekDays, events, setSelectedDate, setSele
 
           return (
             <div key={dayStr} className="flex flex-col min-w-0">
-              <div
+             <div
                 onClick={() => setSelectedDate(day)}
-                className={`h-[65px] bg-[#0A75EA] px-3.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-opacity hover:opacity-90 ${
-                  isFirstCol ? 'ml-2.5 rounded-l-[25px]' : ''
-                } ${isLastCol ? 'mr-2.5 rounded-r-[25px]' : ''}`}
+                className={`min-h-[68px] md:h-[65px] bg-[#0A75EA] px-1 md:px-3.5 py-1.5 md:py-2 flex flex-col md:flex-row items-center justify-center md:justify-between gap-1 md:gap-2 cursor-pointer transition-opacity hover:opacity-90 ${
+                  isFirstCol ? 'ml-1.5 md:ml-2.5 rounded-l-[20px] md:rounded-l-[25px]' : ''
+                } ${isLastCol ? 'mr-1.5 md:mr-2.5 rounded-r-[20px] md:rounded-r-[25px]' : ''}`}
               >
-                <span className="text-white text-[22px] sm:text-[24px] font-normal px-1">{shortDayNames[idx]}</span>
+                <span className="text-white text-sm md:text-[24px] font-normal leading-none">{shortDayNames[idx]}</span>
                 <span
-                  className="w-[42px] h-[42px] sm:w-[45px] sm:h-[45px] px-1 rounded-full text-white font-bold text-[20px] sm:text-[24px] flex items-center justify-center shrink-0"
+                  className="w-7 h-7 md:w-[45px] md:h-[45px] rounded-full text-white font-bold text-xs md:text-[24px] flex items-center justify-center shrink-0"
                   style={{ backgroundColor: badgeColor }}
                 >
                   {format(day, 'd')}
                 </span>
               </div>
 
-              <div className="p-3 flex flex-col gap-2.5 overflow-y-auto max-h-[315px]">
-                {dayItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => { setSelectedDate(day); setSelectedEventModal(item); }}
-                    className="text-left group hover:bg-blue-50 px-2.5 py-2 rounded-xl transition cursor-pointer"
-                  >
-                    <div className="text-[16px] sm:text-[17px] font-bold text-black group-hover:text-[#0A75EA] leading-snug break-words">{item.title}</div>
-                    <div className="text-[14px] text-gray-600 leading-snug mt-0.5">{item.startTime}{item.endTime ? ` – ${item.endTime}` : ''}</div>
+
+            <div className="p-1 md:p-3 flex flex-col gap-1.5 md:gap-2.5 overflow-y-auto max-h-[315px]">
+              {dayItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => { setSelectedDate(day); setSelectedEventModal(item); }}
+                  className="text-left group hover:bg-blue-50 px-1 md:px-2.5 py-1 md:py-2 rounded-lg md:rounded-xl transition cursor-pointer min-w-0"
+                >
+                  <div className="text-[11px] md:text-[17px] font-bold text-black group-hover:text-[#0A75EA] leading-tight break-words">{item.title}</div>
+                  <div className="text-[10px] md:text-[14px] text-gray-600 leading-tight mt-0.5">{item.startTime}{item.endTime ? `–${item.endTime}` : ''}</div>
                   </button>
                 ))}
-              </div>
             </div>
+          </div>
           );
         })}
       </div>

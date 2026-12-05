@@ -10,7 +10,7 @@ interface AfishaPageProps {
 
 export function AfishaPage({ events, toggleRegistration }: AfishaPageProps) {
   return (
-    <section className="rounded-[25px] border border-[#999999] bg-white p-8 flex-1" style={{ boxShadow: '0px 0px 10px #999999' }}>
+    <section className="rounded-[25px] border border-[#999999] bg-white p-4 sm:p-8 flex-1 min-w-0" style={{ boxShadow: '0px 0px 10px #999999' }}>
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D9D9D9] pb-6 mb-6">
         <h1 className="text-3xl font-bold text-black">Хроника</h1>
       </div>

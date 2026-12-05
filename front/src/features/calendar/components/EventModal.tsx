@@ -12,7 +12,7 @@ interface EventModalProps {
 export function EventModal({ event, onClose, onToggleRegistration, onDownloadPdf }: EventModalProps) {
   return (
     <div onClick={onClose} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-[25px] bg-white border border-[#0A75EA] overflow-hidden" style={{ boxShadow: '0px 0px 25px rgba(10, 117, 234, 0.35)' }}>
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[95vw] sm:max-w-lg min-w-0 max-h-[90vh] overflow-y-auto rounded-[25px] bg-white border border-[#0A75EA]" style={{ boxShadow: '0px 0px 25px rgba(10, 117, 234, 0.35)' }}>
         <div className="bg-[#0A75EA] px-6 py-5 text-white flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-sm opacity-90 break-words">

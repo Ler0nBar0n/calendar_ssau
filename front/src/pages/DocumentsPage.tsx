@@ -18,8 +18,8 @@ const KIND_LABELS: Record<BackendDocument['kind'], string> = {
 
 export function DocumentsPage({ events, documents, onDownloadDirect }: DocumentsPageProps) {
   return (
-    <section className="rounded-[25px] border border-[#999999] bg-white p-8 flex-1" style={{ boxShadow: '0px 0px 10px #999999' }}>
-      <h1 className="text-3xl font-bold text-black mb-2">Мои документы и освобождения от учебы</h1>
+    <section className="rounded-[25px] border border-[#999999] bg-white p-4 sm:p-8 flex-1 min-w-0" style={{ boxShadow: '0px 0px 10px #999999' }}>
+      <h1 className="text-2xl sm:text-3xl font-bold text-black mb-2 break-words">Мои документы и освобождения от учебы</h1>
       <p className="text-gray-600 mb-6">Автоматическая генерация справок-освобождений, служебных записок и благодарственных писем в формате .pdf и .docx</p>
 
       {documents.length === 0 ? (

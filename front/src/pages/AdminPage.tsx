@@ -63,8 +63,8 @@ export function AdminPage(props: AdminPageProps) {
 
   return (
     <div className="flex flex-col gap-6 flex-1">
-      <section className="rounded-[25px] border border-[#999999] bg-white p-8" style={{ boxShadow: '0px 0px 10px #999999' }}>
-        <h1 className="text-3xl font-bold text-black mb-2">Админ-панель: Управление мероприятиями</h1>
+      <section className="rounded-[25px] border border-[#999999] bg-white p-4 sm:p-8 min-w-0" style={{ boxShadow: '0px 0px 10px #999999' }}>
+        <h1 className="text-2xl sm:text-3xl font-bold text-black mb-2 break-words">Админ-панель: Управление мероприятиями</h1>
         <p className="text-gray-600 mb-6">Создание карточек мероприятий в PostgreSQL</p>
         <form onSubmit={props.handleAdminCreate} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
           <div className="md:col-span-2">
@@ -96,12 +96,12 @@ export function AdminPage(props: AdminPageProps) {
             <textarea rows={3} value={props.adminDesc} onChange={(e) => props.setAdminDesc(e.target.value)} placeholder="Программа, спикеры, условия участия..." className={INPUT_CLASS} />
           </div>
           <div className="md:col-span-2 pt-2">
-            <button type="submit" className="px-6 py-3.5 rounded-[18px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer">Опубликовать в календаре</button>
+            <button type="submit" className="w-full sm:w-auto px-6 py-3.5 rounded-[18px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer">Опубликовать в календаре</button>
           </div>
         </form>
       </section>
 
-      <section className="rounded-[25px] border border-[#999999] bg-white p-8" style={{ boxShadow: '0px 0px 10px #999999' }}>
+      <section className="rounded-[25px] border border-[#999999] bg-white p-4 sm:p-8 min-w-0" style={{ boxShadow: '0px 0px 10px #999999' }}>
         <h2 className="text-2xl font-bold text-black mb-2">Генерация документов (.docx → .pdf)</h2>
         <p className="text-gray-600 mb-6">Заполнение шаблонов с тегами и конвертация в PDF через LibreOffice</p>
         <form onSubmit={handleGenerateDoc} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
@@ -143,7 +143,7 @@ export function AdminPage(props: AdminPageProps) {
             <button
               type="submit"
               disabled={generating}
-              className="px-6 py-3.5 rounded-[18px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-[18px] bg-[#0A75EA] text-white font-bold hover:bg-[#0A75EA]/90 transition cursor-pointer disabled:opacity-50"
             >
               {generating ? 'Генерация PDF...' : 'Сформировать и скачать .pdf'}
             </button>

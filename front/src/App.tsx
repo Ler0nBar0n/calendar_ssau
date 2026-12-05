@@ -295,11 +295,11 @@ export function App() {
   const uiRole: 'student' | 'admin' = user.role === 'admin' || user.role === 'organizer' ? 'admin' : 'student';
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] pl-[120px] lg:pl-[124px] pr-4 lg:pr-5 py-4 lg:py-5 overflow-x-auto">
+    <div className="min-h-screen w-full bg-[#FFFFFF] px-3 pt-4 pb-24 md:pl-[124px] md:pr-5 md:py-5 overflow-x-hidden">
       <div className="w-full max-w-[1400px] mx-auto">
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} role={uiRole} />
 
-        <main className="flex-1 flex flex-col gap-5 min-w-0">
+        <main className="w-full flex-1 flex flex-col gap-5 min-w-0 max-w-full">
           {activeTab === 'calendar' && (
             <CalendarPage
               currentMonth={currentMonth} setCurrentMonth={setCurrentMonth} monthDays={monthDays}
